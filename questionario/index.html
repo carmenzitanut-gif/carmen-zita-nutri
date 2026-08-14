@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acompanhamento Nutricional – Carmen Zita</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green:       #2D6A4F;
+    --green-mid:   #3D8A65;
+    --green-light: #D4EAD8;
+    --orange:      #E8841A;
+    --orange-light:#FBF0E0;
+    --cream:       #FAF7F2;
+    --white:       #FFFFFF;
+    --brown:       #4A3728;
+    --brown-mid:   #7A6255;
+    --brown-light: #B5A090;
+    --border:      #E8E0D4;
+    --shadow:      0 6px 28px rgba(45,106,79,0.10);
+    --shadow-sm:   0 2px 10px rgba(45,106,79,0.07);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--brown);
+    min-height: 100vh;
+  }
+
+  .header {
+    background: var(--white);
+    padding: 22px 24px 18px;
+    border-bottom: 3px solid var(--green);
+  }
+  .header-inner {
+    max-width: 560px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+  .header-logo {
+    height: 64px;
+    width: auto;
+  }
+  .header-tagline {
+    font-size: 12px;
+    color: var(--brown-mid);
+    margin-top: 2px;
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  .progress-wrap {
+    background: var(--white);
+    padding: 12px 20px;
+    display: none;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(45,106,79,0.06);
+    max-width: 100%;
+  }
+  .progress-wrap.visible { display: flex; }
+  .progress-bar-bg {
+    flex: 1;
+    height: 5px;
+    background: var(--green-light);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green), var(--orange));
+    border-radius: 99px;
+    transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+  .progress-label {
+    font-size: 11.5px;
+    color: var(--brown-mid);
+    font-weight: 500;
+    min-width: 48px;
+    text-align: right;
+  }
+
+  .main {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 24px 18px 64px;
+  }
+
+  .intro-card {
+    background: var(--white);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .intro-stripe {
+    height: 5px;
+    background: linear-gradient(90deg, var(--green) 60%, var(--orange));
+  }
+  .intro-body { padding: 28px 24px 26px; }
+  .intro-body h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 12px;
+    line-height: 1.3;
+  }
+  .intro-body p {
+    font-size: 14px;
+    color: var(--brown-mid);
+    line-height: 1.7;
+    font-weight: 300;
+    margin-bottom: 10px;
+  }
+  .intro-body p strong { color: var(--brown); font-weight: 500; }
+  .intro-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0 22px;
+  }
+  .badge {
+    background: var(--green-light);
+    color: var(--green);
+    border-radius: 8px;
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .btn-start {
+    width: 100%;
+    background: var(--green);
+    border: none;
+    border-radius: 12px;
+    padding: 15px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: background 0.18s;
+    letter-spacing: 0.2px;
+  }
+  .btn-start:hover { background: var(--green-mid); }
+
+  .question-card {
+    background: var(--white);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+  .question-card.active { display: block; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .q-stripe {
+    height: 4px;
+    background: linear-gradient(90deg, var(--green) 60%, var(--orange));
+  }
+  .q-body { padding: 24px 22px 22px; }
+  .q-number {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    color: var(--orange);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .q-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--green);
+    line-height: 1.45;
+    margin-bottom: 6px;
+  }
+  .q-hint {
+    font-size: 12.5px;
+    color: var(--brown-light);
+    margin-bottom: 18px;
+    font-style: italic;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 4px; }
+  .option-btn {
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 16px;
+    text-align: left;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    color: var(--brown);
+    transition: all 0.16s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    line-height: 1.45;
+  }
+  .option-btn:hover { border-color: var(--green-mid); background: #EDF5EF; }
+  .option-btn.selected {
+    border-color: var(--green);
+    background: var(--green-light);
+    color: var(--green);
+    font-weight: 500;
+  }
+  .dot {
+    width: 17px; height: 17px; min-width: 17px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    margin-top: 1px;
+    transition: all 0.15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .option-btn.selected .dot {
+    border-color: var(--green);
+    background: var(--green);
+  }
+  .dot::after {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: white;
+    opacity: 0;
+    transition: opacity 0.13s;
+  }
+  .option-btn.selected .dot::after { opacity: 1; }
+
+  .scale-row {
+    display: flex; gap: 8px; justify-content: space-between; margin-bottom: 8px;
+  }
+  .scale-btn {
+    flex: 1;
+    padding: 13px 4px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--cream);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--brown);
+    cursor: pointer;
+    transition: all 0.14s;
+    font-family: 'DM Sans', sans-serif;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .scale-btn:hover { border-color: var(--green-mid); background: #EDF5EF; }
+  .scale-btn.selected { border-color: var(--green); background: var(--green); color: white; }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--brown-light); margin-bottom: 14px; }
+
+  .open-ta {
+    width: 100%;
+    min-height: 90px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--brown);
+    background: var(--cream);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+    line-height: 1.55;
+  }
+  .open-ta:focus { border-color: var(--green); }
+  .open-ta::placeholder { color: var(--brown-light); }
+
+  .info-box {
+    background: var(--orange-light);
+    border-left: 3px solid var(--orange);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 15px;
+    font-size: 12.5px;
+    color: var(--brown);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .info-box strong { color: var(--orange); font-weight: 600; }
+
+  .nav-btns {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    align-items: center;
+  }
+  .btn-back {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px;
+    color: var(--brown-mid);
+    cursor: pointer;
+    transition: all 0.14s;
+    white-space: nowrap;
+  }
+  .btn-back:hover { border-color: var(--brown-mid); color: var(--brown); }
+  .btn-next {
+    flex: 1;
+    background: var(--green);
+    border: none;
+    border-radius: 10px;
+    padding: 13px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: background 0.16s;
+    letter-spacing: 0.2px;
+  }
+  .btn-next:hover:not(:disabled) { background: var(--green-mid); }
+  .btn-next:disabled { background: #BDD6C5; cursor: not-allowed; }
+
+  .result-wrap { display: none; }
+  .result-wrap.active { display: block; animation: fadeUp 0.4s ease; }
+
+  .result-hero {
+    background: var(--green);
+    border-radius: 20px;
+    padding: 30px 24px 26px;
+    text-align: center;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-hero::before {
+    content: '';
+    position: absolute;
+    top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(232,132,26,0.15);
+  }
+  .result-hero-icon { font-size: 40px; margin-bottom: 12px; display: block; }
+  .result-hero h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 23px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 8px;
+  }
+  .result-hero p { font-size: 13.5px; color: rgba(255,255,255,0.75); line-height: 1.6; font-weight: 300; }
+
+  .result-card {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 22px 20px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 14px;
+  }
+  .result-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .r-item {
+    padding: 9px 0;
+    border-bottom: 1px solid #F2EDE6;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  .r-item:last-child { border-bottom: none; }
+  .r-label { color: var(--brown-light); font-size: 11px; font-weight: 500; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 2px; }
+  .r-answer { color: var(--brown); font-weight: 400; }
+
+  .feedback-auto-box {
+    background: var(--green-light);
+    border-left: 3px solid var(--green);
+    border-radius: 0 12px 12px 0;
+    padding: 16px 18px;
+    font-size: 13.5px;
+    color: var(--green);
+    line-height: 1.7;
+  }
+  .feedback-tag {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--green-mid);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .nut-card {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 22px 20px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 14px;
+    border-top: 3px solid var(--orange);
+  }
+  .nut-card h3 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--orange);
+    margin-bottom: 4px;
+  }
+  .nut-card .nut-sub { font-size: 12.5px; color: var(--brown-light); margin-bottom: 14px; font-style: italic; }
+  .nut-ta {
+    width: 100%;
+    min-height: 130px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--brown);
+    background: var(--cream);
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s;
+    line-height: 1.55;
+  }
+  .nut-ta:focus { border-color: var(--orange); }
+  .nut-ta::placeholder { color: var(--brown-light); }
+  .btn-copy {
+    width: 100%;
+    background: var(--orange);
+    border: none;
+    border-radius: 12px;
+    padding: 14px 24px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: white;
+    cursor: pointer;
+    transition: background 0.16s;
+    margin-top: 14px;
+    letter-spacing: 0.2px;
+  }
+  .btn-copy:hover { background: #cc7115; }
+
+  .page-footer {
+    text-align: center;
+    padding: 0 18px 40px;
+    max-width: 560px;
+    margin: 0 auto;
+  }
+  .page-footer p {
+    font-size: 11.5px;
+    color: var(--brown-light);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+  .page-footer strong { color: var(--brown-mid); font-weight: 500; }
+  .footer-divider {
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--green), var(--orange));
+    border-radius: 99px;
+    margin: 0 auto 12px;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <img class="header-logo" src="logo.png" alt="Carmen Zita – Reeducação Alimentar · Nutrição Esportiva">
+    <div class="header-tagline">Questionário de acompanhamento</div>
+  </div>
+</div>
+
+<div class="progress-wrap" id="progressWrap">
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressBar"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 / 11</div>
+</div>
+
+<div class="main">
+
+  <div id="introCard" class="intro-card">
+    <div class="intro-stripe"></div>
+    <div class="intro-body">
+      <h2>Olá! Chegou a hora do seu acompanhamento 🌿</h2>
+      <p>Para manter o nosso acompanhamento dentro do método, na ausência de sessões presenciais ou online, este questionário <strong>substitui a sessão de retorno</strong>.</p>
+      <p>Gentileza responder assim que possível, para que eu possa te ajudar no processo de reeducação alimentar.</p>
+      <div class="intro-badges">
+        <span class="badge">⏱ ~5 min</span>
+        <span class="badge">📋 11 perguntas</span>
+        <span class="badge">🔒 Confidencial</span>
+      </div>
+      <button class="btn-start" onclick="startQuiz()">Começar questionário →</button>
+    </div>
+  </div>
+
+  <div id="questionsWrap" style="display:none">
+
+    <div class="question-card" id="q1">
+      <div class="q-stripe"></div>
+      <div class="q-body">
+        <div class="q-number">Pergunta 1 de 11</div>
+        <div class="q-text">Você aumentou a frequência dos seus exercícios físicos?</div>
+        <div class="q-hint">Por favor, informe frequência, tipo e horário</div>
+        <div class="options">
+          <button class="option-btn" onclick="sel(this,'q1')"><span class="dot"></span>Sim, aumentei a frequência</button>
+          <button class="option-btn" onclick="sel(this,'q1')"><span class="dot"></span>Mantive a mesma frequência</button>
+          <button class="option-btn" onclick="sel(this,'q1')"><span class="dot"></span>Pratiquei menos do que antes</button>
+          <button class="option-btn" onclick="sel(this,'q1')"><span class="dot"></span>Não pratiquei exercícios</button>
+        </div>
+        <textarea class="open-ta" id="q1detail" placeholder="Detalhe: tipo de exercício, horário, quantas vezes por semana…" style="margin-top:12px"></textarea>
+        <div class="nav-btns">
+          <button class="btn-next" id="n1" onclick="next(1)" disabled>Próxima →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-card" id="q2">
+      <div class="q-stripe"></div>
+      <div class="q-body">
+        <div class="q-number">Pergunta 2 de 11</div>
+        <div class="q-text">Tem tido tranquilidade e moderação nos eventos extras?</div>
+        <div class="options">
+          <button class="option-btn" onclick="sel(this,'q2')"><span class="dot"></span>Sim, me mantive tranquila e moderada</button>
+          <button class="option-btn" onclick="sel(this,'q2')"><span class="dot"></span>Na maioria das vezes sim</button>
+          <button class="option-btn" onclick="sel(this,'q2')"><span class="dot"></span>Tive dificuldade em alguns momentos</button>
+          <button class="option-btn" onclick="sel(this,'q2')"><span class="dot"></span>Não consegui me controlar</button>
+          <button class="option-btn" onclick="sel(this,'q2')"><span class="dot"></span>Não tive eventos extras</button>
+        </div>
+        <div class="nav-btns">
+          <button class="btn-back" onclick="back(2)">← Voltar</button>
+          <button class="btn-next" id="n2" onclick="next(2)" disabled>Próxima →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-card" id="q3">
+      <div class="q-stripe"></div>
+      <div class="q-body">
+        <div class="q-number">Pergunta 3 de 11</div>
+        <div class="q-text">O que você considera que foi uma evolução positiva?</div>
+        <div class="q-hint">Pode ser qualquer conquista, mesmo que pequena</div>
+        <textarea class="open-ta" id="q3ta" placeholder="Ex.: comi mais devagar, não belisquei à noite, me organizei melhor com as marmitas…" oninput="enableNext(3)"></textarea>
+        <div class="nav-btns">
+          <button class="btn-back" onclick="back(3)">← Voltar</button>
+          <button class="btn-next" id="n3" onclick="next(3)">Próxima →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-card" id="q4">
+      <div class="q-stripe"></div>
+      <div class="q-body">
+        <div class="q-number">Pergunta 4 de 11</div>
+        <div class="q-text">Como está seu intestino e sua hidratação?</div>
+        <div class="info-box">
+          <strong>Escala de Bristol</strong> — Veja o material que enviei em anexo e informe o tipo do seu evacuado:<br>
+          Tipos 1-2 = endurecido · Tipos 3-4 = ideal · Tipos 5-6-7 = amolecido/diarreia
+        </div>
+        <div class="q-hint" style="margin-bottom:10px">Tipo do evacuado (Escala de Bristol)</div>
+        <div class="options" style="margin-bottom:16px">
+          <button class="option-btn" onclick="sel(this,'q4a')"><span class="dot"></span>Tipo 1 ou 2 – endurecido, com dificuldade</button>
+          <button class="option-btn" onclick="sel(this,'q4a')"><span class="dot"></span>Tipo 3 ou 4 – consistência ideal ✓</button>
+          <button class="option-btn" onclick="sel(this,'q4a')"><span class="dot"></span>Tipo 5 ou 6 – amolecido</button>
+          <button class="option-btn" onclick="sel(this,'q4a')"><span class="dot"></span>Tipo 7 – diarreia</button>
+          <button class="option-btn" onclick="sel(this,'q4a')"><span class="dot"></span>Não observei / intestino irregular</button>
+        </div>
+        <div class="q-hint" style="margin-bottom:10px">Hidratação diária</div>
+        <div class="options" id="hidraOptions">
+          <button class="option-btn" onclick="selHidra(this,'q4b')"><span class="dot"></span>Menos de 1 L (menos de 4 copos)</button>
+          <button class="option-btn" onclick="selHidra(this,'q4b')"><span class="dot"></span>1 – 1,5 L (4 a 6 copos)</button>
+          <button class="option-btn" onclick="selHidra(this,'q4b')"><span class="dot"></span>1,5 – 2 L (6 a 8 copos)</button>
+          <button class="option-btn" onclick="selHidra(this,'q4b')"><span class="dot"></span>2 – 2,5 L (8 a 10 copos)</button>
+          <button class="option-btn" onclick="selHidra(this,'q4b')"><span class="dot"></span>Mais de 2,5 L (mais de 10 copos)</button>
+        </div>
+        <div class="nav-btns">
+          <button class="btn-back" onclick="back(4)">← Voltar</button>
+          <button class="btn-next" id="n4" onclick="next(4)" disabled>Próxima →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-card" id="q5">
+      <div class="q-stripe"></div>
+      <div class="q-body">
+        <div class="q-number">Pergunta 5 de 11</div>
+        <div class="q-text">Quais foram as intercorrências mais relevantes?</div>
+        <div class="q-hint">Saúde, comportamento alimentar, situações de estresse, etc.</div>
+        <textarea class="open-ta" id="q5ta" placeholder="Descreva qualquer evento que possa ter impactado sua alimentação ou bem-estar…" oninput="enableNext(5)"></textarea>
+        <div class="nav-btns">
+          <button class="btn-back" onclick="back(5)">← Voltar</button>
+          <button class="btn-next" id="n5" onclick="next(5)">Próxima →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-card" id="q6">
+      <div class="q-stripe"></div>
+      <div class="q-body">
+        <div class="q-number">Pergunta 6 de 11</div>
+        <div class="q-text">Dentro do seu plano alimentar, qual ainda é seu maior desafio?</div>
+        <div class="q-hint">Há algum alimento que não está conseguindo consumir e pode ser trocado?</div>
+        <textarea class="open-ta" id="q6ta" placeholder="Ex.: não consigo comer a fruta da manhã, o lanche da tarde fico esquecendo…" oninput="enableNext(6)"></textarea>
+        <div class="nav-btns">
+          <button class="btn-back" onclick="back(6)">← Voltar</button>
+          <button class="btn-next" id="n6" onclick="next(6)">Próxima →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-card" id="q7">
+      <div class="q-stripe"></div>
+      <div class="q-body">
+        <div class="q-number">Pergunta 7 de 11</div>
+        <div class="q-text">Tem recorrido a alimentos fora da prescrição? Com que frequência?</div>
+        <div class="options">
+          <button class="option-btn" onclick="sel(this,'q7')"><span class="dot"></span>Não, segui apenas o plano</button>
+          <button class="option-btn" onclick="sel(this,'q7')"><span class="dot"></span>Raramente (1-2x na semana)</button>
+          <button class="option-btn" onclick="sel(this,'q7')"><span class="dot"></span>Às vezes (3-4x na semana)</button>
+          <button class="option-btn" onclick="sel(this,'q7')"><span class="dot"></span>Com frequência (quase todo dia)</button>
+        </div>
+        <textarea class="open-ta" id="q7detail" placeholder="Tem anotado o que consumiu? Se sim, descreva aqui…" style="margin-top:12px"></textarea>
+        <div class="nav-btns">
+          <button class="btn-back" onclick="back(7)">← Voltar</button>
+          <button class="btn-next" id="n7" onclick="next(7)" disabled>Próxima →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-card" id="q8">
+      <div class="q-stripe"></div>
+      <div class="q-body">
+        <div class="q-number">Pergunta 8 de 11</div>
+        <div class="q-text">Como está seu sono?</div>
+        <div class="scale-labels"><span>Muito ruim</span><span>Excelente</span></div>
+        <div class="scale-row">
+          <button class="scale-btn" onclick="selScale(this,'q8','1')">1</button>
+          <button class="scale-btn" onclick="selScale(this,'q8','2')">2</button>
+          <button class="scale-btn" onclick="selScale(this,'q8','3')">3</button>
+          <button class="scale-btn" onclick="selScale(this,'q8','4')">4</button>
+          <button class="scale-btn" onclick="selScale(this,'q8','5')">5</button>
+        </div>
+        <textarea class="open-ta" id="q8detail" placeholder="Opcional: horas de sono, dificuldade para dormir, acorda durante a noite…" style="margin-top:4px"></textarea>
+        <div class="nav-btns">
+          <button class="btn-back" onclick="back(8)">← Voltar</button>
+          <button class="btn-next" id="n8" onclick="next(8)" disabled>Próxima →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-card" id="q9">
+      <div class="q-stripe"></div>
+      <div class="q-body">
+        <div class="q-number">Pergunta 9 de 11</div>
+        <div class="q-text">O que você pode fazer nos próximos eventos sociais?</div>
+        <div class="q-hint">Pense em estratégias que já funcionaram ou que quer experimentar</div>
+        <div class="options">
+          <button class="option-btn" onclick="sel(this,'q9')"><span class="dot"></span>Comer antes para não chegar com muita fome</button>
+          <button class="option-btn" onclick="sel(this,'q9')"><span class="dot"></span>Escolher melhor as opções disponíveis</button>
+          <button class="option-btn" onclick="sel(this,'q9')"><span class="dot"></span>Comer devagar e com atenção plena</button>
+          <button class="option-btn" onclick="sel(this,'q9')"><span class="dot"></span>Definir um limite de porções antecipadamente</button>
+          <button class="option-btn" onclick="sel(this,'q9')"><span class="dot"></span>Não tenho eventos sociais previstos</button>
+        </div>
+        <textarea class="open-ta" id="q9detail" placeholder="Adicione sua estratégia pessoal se quiser…" style="margin-top:12px"></textarea>
+        <div class="nav-btns">
+          <button class="btn-back" onclick="back(9)">← Voltar</button>
+          <button class="btn-next" id="n9" onclick="next(9)" disabled>Próxima →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-card" id="q10">
+      <div class="q-stripe"></div>
+      <div class="q-body">
+        <div class="q-number">Pergunta 10 de 11</div>
+        <div class="q-text">Melhorou sua disposição física e mental?</div>
+        <div class="options">
+          <button class="option-btn" onclick="sel(this,'q10')"><span class="dot"></span>Sim, melhora clara nos dois aspectos</button>
+          <button class="option-btn" onclick="sel(this,'q10')"><span class="dot"></span>Melhorou principalmente a disposição física</button>
+          <button class="option-btn" onclick="sel(this,'q10')"><span class="dot"></span>Melhorou principalmente o aspecto mental/humor</button>
+          <button class="option-btn" onclick="sel(this,'q10')"><span class="dot"></span>Ainda não percebi diferença</button>
+          <button class="option-btn" onclick="sel(this,'q10')"><span class="dot"></span>Sinto que piorou um pouco</button>
+        </div>
+        <div class="nav-btns">
+          <button class="btn-back" onclick="back(10)">← Voltar</button>
+          <button class="btn-next" id="n10" onclick="next(10)" disabled>Próxima →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="question-card" id="q11">
+      <div class="q-stripe"></div>
+      <div class="q-body">
+        <div class="q-number">Pergunta 11 de 11</div>
+        <div class="q-text">Tem alguma coisa que gostaria de acrescentar ou perguntar?</div>
+        <div class="q-hint">Opcional — mas quanto mais você compartilhar, melhor posso te ajudar!</div>
+        <textarea class="open-ta" id="q11ta" placeholder="Escreva à vontade — dúvidas, recados, o que sentiu durante essa semana…" style="min-height:110px"></textarea>
+        <div class="nav-btns">
+          <button class="btn-back" onclick="back(11)">← Voltar</button>
+          <button class="btn-next" id="n11" onclick="showResult()">Ver meu resumo →</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="result-wrap" id="resultWrap">
+
+    <div class="result-hero">
+      <span class="result-hero-icon" id="rIcon">🌿</span>
+      <h2 id="rTitle">Obrigada pelas respostas!</h2>
+      <p id="rMsg">Vou analisar com cuidado e entro em contato com meu feedback personalizado em breve.</p>
+    </div>
+
+    <div class="result-card">
+      <h3>📋 Resumo das suas respostas</h3>
+      <div id="summaryEl"></div>
+    </div>
+
+    <div class="result-card">
+      <h3>💬 Análise inicial</h3>
+      <span class="feedback-tag">Com base nas suas respostas</span>
+      <div class="feedback-auto-box" id="autoFeedbackEl"></div>
+    </div>
+
+    <div class="nut-card">
+      <h3>✍️ Retorno da nutricionista</h3>
+      <div class="nut-sub">Adicione aqui seu comentário personalizado antes de enviar ao paciente</div>
+      <textarea class="nut-ta" id="nutTa" placeholder="Escreva aqui seu retorno individualizado para este paciente…"></textarea>
+      <button class="btn-copy" onclick="copyAll()">📲 Copiar resumo completo para WhatsApp</button>
+    </div>
+
+  </div>
+
+</div>
+
+<div class="page-footer">
+  <div class="footer-divider"></div>
+  <p><strong>Carmen Zita Pinto Coelho</strong> · CRN9 0523<br>
+  Reeducação Alimentar · Nutrição Esportiva<br>
+  Este questionário é confidencial e faz parte do método de acompanhamento.</p>
+</div>
+
+<script>
+  const TOTAL = 11;
+  const ans = {};
+  let q4aOk = false, q4bOk = false;
+
+  const labels = {
+    q1:  'Exercícios físicos',
+    q1d: 'Detalhes dos exercícios',
+    q2:  'Eventos extras',
+    q3:  'Evolução positiva',
+    q4a: 'Intestino (Bristol)',
+    q4b: 'Hidratação diária',
+    q5:  'Intercorrências',
+    q6:  'Maior desafio no plano',
+    q7:  'Alimentos fora da prescrição',
+    q7d: 'Anotações sobre extras',
+    q8:  'Qualidade do sono',
+    q8d: 'Detalhes do sono',
+    q9:  'Estratégia eventos sociais',
+    q10: 'Disposição física e mental',
+    q11: 'Observações / perguntas',
+  };
+
+  function startQuiz() {
+    document.getElementById('introCard').style.display = 'none';
+    document.getElementById('questionsWrap').style.display = 'block';
+    document.getElementById('progressWrap').classList.add('visible');
+    show(1);
+  }
+
+  function show(n) {
+    document.querySelectorAll('.question-card').forEach(c => c.classList.remove('active'));
+    document.getElementById('q' + n).classList.add('active');
+    updateProgress(n);
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function updateProgress(n) {
+    const pct = ((n - 1) / TOTAL) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = (n-1) + ' / ' + TOTAL;
+  }
+
+  function selHidra(btn, key) {
+    const grp = document.getElementById('hidraOptions');
+    grp.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    ans[key] = btn.innerText.trim();
+    q4bOk = true;
+    checkQ4();
+  }
+
+  function sel(btn, key) {
+    if (key === 'q4a') {
+      const grp = btn.closest('.options');
+      grp.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      ans[key] = btn.innerText.trim();
+      q4aOk = true;
+      checkQ4();
+      return;
+    }
+    const grp = btn.closest('.options');
+    grp.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    ans[key] = btn.innerText.trim();
+    const num = key.replace('q','');
+    const nBtn = document.getElementById('n' + num);
+    if (nBtn) nBtn.disabled = false;
+  }
+
+  function checkQ4() {
+    document.getElementById('n4').disabled = !(q4aOk && q4bOk);
+  }
+
+  function selScale(btn, key, val) {
+    const grp = btn.closest('.scale-row');
+    grp.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    ans[key] = val + '/5';
+    const num = key.replace('q','');
+    document.getElementById('n' + num).disabled = false;
+  }
+
+  function enableNext(n) {
+    // optional textarea questions — always enabled
+  }
+
+  function next(n) {
+    const taMap = {1:'q1d',3:'q3',5:'q5',6:'q6',7:'q7d',8:'q8d',9:'q9d',11:'q11'};
+    const taId = {1:'q1detail',3:'q3ta',5:'q5ta',6:'q6ta',7:'q7detail',8:'q8detail',9:'q9detail',11:'q11ta'};
+    if (taId[n]) ans[taMap[n]] = document.getElementById(taId[n]).value || '—';
+    if (n < TOTAL) show(n + 1);
+  }
+
+  function back(n) {
+    if (n > 1) show(n - 1);
+  }
+
+  function showResult() {
+    ans['q11'] = document.getElementById('q11ta').value || '—';
+
+    document.getElementById('questionsWrap').style.display = 'none';
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('progressLabel').textContent = TOTAL + ' / ' + TOTAL;
+    document.getElementById('resultWrap').classList.add('active');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+
+    buildSummary();
+    buildFeedback();
+    buildHero();
+    sendEmail();
+  }
+
+  async function sendEmail() {
+    const order = ['q1','q1d','q2','q3','q4a','q4b','q5','q6','q7','q7d','q8','q8d','q9','q10','q11'];
+    const payload = {
+      '_subject': '📋 Nova resposta – Acompanhamento Nutricional',
+      'Mensagem': 'Em breve a Carmen Zita entrará em contato.'
+    };
+    order.forEach(k => {
+      const v = ans[k];
+      if (!v || v === '—' || v.trim() === '') return;
+      payload[labels[k]||k] = v;
+    });
+
+    try {
+      await fetch('https://formsubmit.co/ajax/carmen.zita.nut@gmail.com', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+    } catch(e) {
+      // silencioso — não interrompe a experiência da paciente
+    }
+  }
+
+  function buildSummary() {
+    const order = ['q1','q1d','q2','q3','q4a','q4b','q5','q6','q7','q7d','q8','q8d','q9','q10','q11'];
+    let html = '';
+    order.forEach(k => {
+      const v = ans[k];
+      if (!v || v === '—' || v.trim() === '') return;
+      html += `<div class="r-item"><div class="r-label">${labels[k]||k}</div><div class="r-answer">${v}</div></div>`;
+    });
+    document.getElementById('summaryEl').innerHTML = html;
+  }
+
+  function buildFeedback() {
+    const msgs = [];
+    const ex = ans['q1'] || '';
+    const hidra = ans['q4b'] || '';
+    const intestino = ans['q4a'] || '';
+    const extras = ans['q7'] || '';
+    const sono = ans['q8'] || '';
+    const disp = ans['q10'] || '';
+
+    if (ex.includes('Aumentei')) msgs.push('🏃 Ótimo! Aumentar a frequência dos exercícios é um passo muito importante. Esse esforço vai se refletir nos resultados.');
+    else if (ex.includes('Não pratiquei')) msgs.push('⚡ Não conseguiu praticar exercícios essa semana. Vamos pensar juntas em uma forma de encaixar pelo menos uma caminhada na rotina!');
+
+    if (intestino.includes('Tipo 3') || intestino.includes('Tipo 4')) msgs.push('✅ Seu intestino está funcionando bem — consistência ideal é sinal de que sua alimentação está equilibrada.');
+    else if (intestino.includes('Tipo 1') || intestino.includes('Tipo 2')) msgs.push('💛 Intestino mais endurecido pode indicar pouca fibra ou hidratação insuficiente. Vamos ajustar isso.');
+    else if (intestino.includes('Tipo 5') || intestino.includes('Tipo 6') || intestino.includes('Tipo 7')) msgs.push('⚠️ Evacuação amolecida/diarreia merece atenção. Pode estar relacionada a estresse, algum alimento ou intolerância. Vamos conversar!');
+
+    if (hidra.includes('Menos de 1')) msgs.push('💧 Hidratação muito baixa! Menos de 1L por dia compromete o metabolismo, a saciedade e o humor. Precisamos priorizar isso.');
+    else if (hidra.includes('1 –') || hidra.includes('1,5 –')) msgs.push('💧 Hidratação razoável, mas ainda abaixo do ideal. Tente chegar a pelo menos 2L (8 copos) por dia.');
+    else if (hidra.includes('2 –') || hidra.includes('Mais de')) msgs.push('💧 Excelente hidratação! Isso faz toda a diferença no seu processo.');
+
+    if (extras.includes('quase todo dia')) msgs.push('🧠 Muitos alimentos fora do plano nessa semana. Vamos identificar o que está gerando esses momentos e ajustar a estratégia.');
+    else if (extras.includes('Não, segui')) msgs.push('🎯 Parabéns por seguir somente o plano! Essa consistência é o que gera resultados reais.');
+
+    const sonoNum = parseInt((sono||'0').replace('/5',''));
+    if (sonoNum <= 2) msgs.push('😴 Sono comprometido afeta diretamente os hormônios da fome e a disposição. Esse ponto vai ter atenção especial no nosso retorno.');
+    else if (sonoNum >= 4) msgs.push('🌙 Sono de boa qualidade — excelente! Dormir bem é um dos pilares do processo.');
+
+    if (disp.includes('melhora clara')) msgs.push('🌟 Melhora na disposição física e mental — seu corpo está respondendo ao processo. Continue!');
+    else if (disp.includes('Ainda não percebi') || disp.includes('piorou')) msgs.push('🤝 Ainda sem perceber melhora na disposição. Vamos conversar sobre o que pode estar travando esse processo.');
+
+    if (msgs.length === 0) msgs.push('Obrigada pelas respostas! Vou analisar cada detalhe com cuidado e entro em contato com meu retorno personalizado.');
+
+    document.getElementById('autoFeedbackEl').innerHTML = msgs.join('<br><br>');
+  }
+
+  function buildHero() {
+    const ex = ans['q1'] || '';
+    const disp = ans['q10'] || '';
+    let icon = '🌿', title = 'Respostas recebidas!', msg = 'Analisarei tudo com atenção e envio meu retorno em breve.';
+    if (disp.includes('melhora clara') || ex.includes('Aumentei')) {
+      icon = '🏆'; title = 'Que semana positiva!'; msg = 'Suas respostas mostram evolução real. Muito bem pelo empenho!';
+    } else if (disp.includes('piorou') || ex.includes('Não pratiquei')) {
+      icon = '💛'; title = 'Obrigada pela honestidade'; msg = 'Semanas difíceis fazem parte do processo. Estou aqui para te ajudar a ajustar o caminho.';
+    }
+    document.getElementById('rIcon').textContent = icon;
+    document.getElementById('rTitle').textContent = title;
+    document.getElementById('rMsg').textContent = msg;
+  }
+
+  function copyAll() {
+    let t = '📋 *ACOMPANHAMENTO NUTRICIONAL*\n';
+    t += '*Carmen Zita Pinto Coelho – CRN9 0523*\n';
+    t += '─────────────────────────\n\n';
+    t += '*RESPOSTAS DO PACIENTE:*\n';
+    const order = ['q1','q1d','q2','q3','q4a','q4b','q5','q6','q7','q7d','q8','q8d','q9','q10','q11'];
+    order.forEach(k => {
+      const v = ans[k];
+      if (!v || v === '—' || v.trim() === '') return;
+      t += `• *${labels[k]||k}:* ${v}\n`;
+    });
+    t += '\n*ANÁLISE INICIAL:*\n';
+    t += document.getElementById('autoFeedbackEl').innerText + '\n';
+    const nut = document.getElementById('nutTa').value.trim();
+    if (nut) { t += '\n*RETORNO DA NUTRICIONISTA:*\n' + nut; }
+
+    const finish = (ok) => {
+      const b = document.querySelector('.btn-copy');
+      b.textContent = ok ? '✅ Copiado! Cole direto no WhatsApp' : '⚠️ Selecione e copie manualmente';
+      setTimeout(() => b.textContent = '📲 Copiar resumo completo para WhatsApp', 3000);
+    };
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(() => finish(true)).catch(() => fallbackCopy(t, finish));
+    } else {
+      fallbackCopy(t, finish);
+    }
+  }
+
+  function fallbackCopy(text, cb) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try {
+      const ok = document.execCommand('copy');
+      cb(ok);
+    } catch (e) {
+      cb(false);
+    }
+    document.body.removeChild(ta);
+  }
+</script>
+</body>
+</html>
