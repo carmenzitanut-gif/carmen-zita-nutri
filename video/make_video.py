@@ -13,12 +13,15 @@ CAPS = {"hero": 230, "main": 84, "small": 42}
 COLOR = {"hero": ORANGE, "main": ORANGE, "small": WHITE}
 GAP = {"hero": 18, "main": 26, "small": 26}
 
-# (duracao, estatica?, [(estilo, texto), ...])  -- textos exatos do roteiro
+# (duracao, estatica?, [(estilo, texto), ...], foto opcional)  -- textos exatos do roteiro
 M, S, Hh = "main", "small", "hero"
 HERE = os.path.dirname(os.path.abspath(__file__))
-# foto: arquivo, escala, topo (y), deslocamento x, faixa do degrade inferior (y0,y1), zona do texto (y0,y1)
-PHOTO_COVER = dict(file="assets/foto_capa.png",  scale=0.58, top=10, dx=0, fade=(700, 830), zone=(845, 1040), bright=0.97, tscale=0.85, edge=(45, 70))
-PHOTO_END   = dict(file="assets/foto_final.png", scale=0.52, top=40, dx=0, fade=(650, 780), zone=(770, 1045), bright=0.90, tscale=0.8, edge=(90, 45))
+# Fotos que "saem" da lateral esquerda, coladas na borda e no rodape (sem margem).
+# col = coluna do texto (x0, x1) no lado oposto; zone = faixa vertical do texto; logo = (centro x, topo y)
+PHOTO_COVER = dict(file="assets/foto_capa.png",  width=413, x=0, bright=1.00, col=(415, 705), zone=(250, 1010),
+                   caps={"main": 52, "small": 38}, logo=(557, 1081))
+PHOTO_END   = dict(file="assets/foto_final.png", width=720, x=0, bright=0.95, col=(400, 705), zone=(290, 800),
+                   caps={"main": 50, "small": 36}, logo=(557, 1081))
 SCREENS = [
  (5, True,  [(M,"8 em cada 10 posts"),(M,"de nutrição dos maiores"),(M,"influenciadores"),(M,"são desinformação")], PHOTO_COVER),
  (4, False, [(S,"Estudo da"),(M,"Universidade de Camberra"),(M,"JMIR Formative Research"),(S,"novembro de 2026")]),
@@ -33,80 +36,101 @@ SCREENS = [
  (4, False, [(M,"4. Informação incompleta"),(S,"meia verdade"),(S,"sem contexto, sem dose")]),
  (5, False, [(M,"5. Venda de produto"),(M,"76% vendiam suplementos"),(S,"sem dizer que era publicidade")]),
  (5, False, [(M,"Alcance"),(M,"não é"),(M,"credibilidade")]),
- (6, False, [(S,"Antes de seguir uma dica:"),(M,"quem fala?"),(M,"tem CRN?"),(M,"está vendendo algo?"),(S,"Carmen Zita · Nutricionista")], PHOTO_END),
+ (6, False, [(S,"Antes de seguir uma dica:"),(M,"quem fala?"),(M,"tem CRN?"),(M,"está vendendo algo?")], PHOTO_END),
 ]
 
 LOGO_SCALE = 1.2   # logo extraida do design (150x66 px); ampliacao pequena para nao perder nitidez
-_logo = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo_nutrir_competencias.png")).convert("RGBA")
+_logo = Image.open(os.path.join(HERE, "logo_nutrir_competencias.png")).convert("RGBA")
 LOGO = _logo.resize((round(_logo.width * LOGO_SCALE), round(_logo.height * LOGO_SCALE)), Image.LANCZOS)
 LOGO_POS = ((W - LOGO.width) // 2, H - 120 - LOGO.height)
 
 def font(sz): return ImageFont.truetype(FONT, sz)
 
-def fit(texts, cap):  # cap ja vem multiplicado por tscale
+def fit(texts, cap):
     """Maior tamanho (<= cap) em que todos os textos cabem em MAXW."""
     sz = cap
     while sz > 16 and max(font(sz).getlength(t) for t in texts) > MAXW:
         sz -= 2
     return sz
 
-def build_screen(lines, zone=None, k=1.0):
-    """Pre-renderiza cada linha (RGBA) e calcula a posicao y do bloco centralizado."""
+def render_line(t, f, color):
+    l, tp, r, b = f.getbbox(t)
+    img = Image.new("RGBA", (int(r - l) + 4, int(b - tp) + 4), (0, 0, 0, 0))
+    ImageDraw.Draw(img).text((2 - l, 2 - tp), t, font=f, fill=color)
+    return img
+
+def wrap(text, f, maxw):
+    """Quebra o texto em linhas que cabem em maxw (so entre palavras)."""
+    out, cur = [], ""
+    for w in text.split():
+        trial = (cur + " " + w).strip()
+        if cur and f.getlength(trial) > maxw: out.append(cur); cur = w
+        else: cur = trial
+    return out + [cur]
+
+def build_screen(lines, photo=None):
+    """Pre-renderiza as linhas. Retorna [(imagem, x_final ou None, y)]; None = centralizado."""
+    if photo:   # coluna lateral, alinhada a esquerda, com quebra de linha
+        x0, x1 = photo["col"]; maxw = x1 - x0
+        sizes = {}
+        for st in (M, S):
+            ts = [t for s_, t in lines if s_ == st]
+            if not ts: continue
+            sz = photo["caps"][st]
+            while sz > 16 and max(font(sz).getlength(w) for t in ts for w in t.split()) > maxw: sz -= 2
+            sizes[st] = sz
+        rows = []   # (img, gap_depois)
+        for st, t in lines:
+            f = font(sizes[st]); parts = wrap(t, f, maxw)
+            for j, part in enumerate(parts):
+                rows.append((render_line(part, f, COLOR[st]), 6 if j < len(parts) - 1 else round(GAP[st] * 0.9)))
+        total = sum(i.height for i, _ in rows) + sum(g for _, g in rows[:-1])
+        y = (photo["zone"][0] + photo["zone"][1] - total) // 2
+        out = []
+        for img, g in rows:
+            out.append((img, x0, y)); y += img.height + g
+        return out
     sizes = {}
     for st in (Hh, M, S):
-        ts = [t for s, t in lines if s == st]
-        if ts: sizes[st] = fit(ts, round(CAPS[st] * k))
-    items, total = [], 0
-    for st, t in lines:
-        f = font(sizes[st])
-        l, tp, r, b = f.getbbox(t)
-        w, h = int(r - l) + 4, int(b - tp) + 4
-        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-        ImageDraw.Draw(img).text((2 - l, 2 - tp), t, font=f, fill=COLOR[st])
-        items.append((img, round(GAP[st] * k)))
-        total += h
-    total += sum(g for _, g in items[:-1])
-    y = (zone[0] + zone[1] - total) // 2 if zone else (H - total) // 2
+        ts = [t for s_, t in lines if s_ == st]
+        if ts: sizes[st] = fit(ts, CAPS[st])
+    items = [(render_line(t, font(sizes[st]), COLOR[st]), GAP[st]) for st, t in lines]
+    total = sum(i.height for i, _ in items) + sum(g for _, g in items[:-1])
+    y = (H - total) // 2
     out = []
     for img, g in items:
-        out.append((img, y)); y += img.height + g
+        out.append((img, None, y)); y += img.height + g
     return out
 
 def build_base(photo):
-    """Fundo verde; com foto: recorte da pessoa + degrade verde embaixo (sombreado) para o texto."""
+    """Fundo verde; com foto: a pessoa recortada, colada na lateral esquerda e no rodape."""
     base = Image.new("RGB", (W, H), BG)
     if not photo:
         return base
     ph = Image.open(os.path.join(HERE, photo["file"])).convert("RGBA")
-    ph = ph.resize((round(ph.width * photo["scale"]), round(ph.height * photo["scale"])), Image.LANCZOS)
-    rgb = ImageEnhance.Brightness(ph.convert("RGB")).enhance(photo["bright"])   # iguala o brilho entre as duas fotos
-    # a foto original termina de forma seca nas bordas: dissolve as laterais no verde
-    el, er = photo["edge"]; pw = ph.width
-    ramp_x = Image.new("L", (pw, 1))
-    ramp_x.putdata([round(255 * min(1.0, x / el, (pw - 1 - x) / er)) for x in range(pw)])
-    alpha = Image.fromarray((np.asarray(ph.getchannel("A")).astype(float) * np.asarray(ramp_x.resize(ph.size)) / 255).astype("uint8"))
-    ph = Image.merge("RGBA", (*rgb.split(), alpha))
-    base.paste(ph, ((W - ph.width) // 2 + photo["dx"], photo["top"]), ph)
-    y0, y1 = photo["fade"]
-    ramp = Image.new("L", (1, H))
-    ramp.putdata([0 if y < y0 else 255 if y >= y1 else round(255 * (y - y0) / (y1 - y0)) for y in range(H)])
-    base.paste(Image.new("RGB", (W, H), BG), (0, 0), ramp.resize((W, H)))
+    ph = ph.resize((photo["width"], round(ph.height * photo["width"] / ph.width)), Image.LANCZOS)
+    rgb = ImageEnhance.Brightness(ph.convert("RGB")).enhance(photo["bright"])
+    ph = Image.merge("RGBA", (*rgb.split(), ph.getchannel("A")))
+    base.paste(ph, (photo["x"], H - ph.height), ph)
     return base
 
 def ease(t):  # desaceleracao suave (ease-out cubico)
     t = max(0.0, min(1.0, t)); return 1 - (1 - t) ** 3
 
-def frame(base, items, t, static):
+def frame(base, items, t, static, logo_pos):
     im = base.copy()
-    for i, (img, y) in enumerate(items):
-        xf = (W - img.width) // 2
+    for i, (img, xf, y) in enumerate(items):
+        if xf is None:
+            xf = (W - img.width) // 2
+            start = -img.width if i % 2 == 0 else W    # alterna esquerda/direita
+        else:
+            start = W                                   # coluna lateral: entra pela direita
         if static: x = xf
         else:
             p = ease((t - i * STAGGER) / SLIDE)
-            start = -img.width if i % 2 == 0 else W    # alterna esquerda/direita
             x = round(start + (xf - start) * p)
         im.paste(img, (x, y), img)
-    im.paste(LOGO, LOGO_POS, LOGO)   # logomarca fixa no rodape, desde o quadro 0
+    im.paste(LOGO, logo_pos, LOGO)   # logomarca fixa, desde o quadro 0
     return im
 
 def main(out):
@@ -118,9 +142,10 @@ def main(out):
     for dur, static, lines, *opt in SCREENS:
         photo = opt[0] if opt else None
         base = build_base(photo)
-        items = build_screen(lines, photo["zone"] if photo else None, photo["tscale"] if photo else 1.0)
+        items = build_screen(lines, photo)
+        lp = (round(photo["logo"][0] - LOGO.width / 2), photo["logo"][1]) if photo else LOGO_POS
         for n in range(dur * FPS):
-            p.stdin.write(frame(base, items, n / FPS, static).tobytes())
+            p.stdin.write(frame(base, items, n / FPS, static, lp).tobytes())
     p.stdin.close()
     if p.wait(): sys.exit("ffmpeg falhou")
 
