@@ -4,12 +4,13 @@ import subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 720, 1280, 20
-BG, ORANGE, WHITE = (10, 61, 44), (255, 140, 26), (255, 255, 255)
+BG, ORANGE, WHITE = (76, 175, 80), (255, 140, 26), (255, 255, 255)   # fundo #4CAF50
+DARK = (10, 61, 44)   # verde escuro #0A3D2C: texto legivel sobre o fundo claro
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 MAXW = 640            # largura util (margem de 40 px)
 SLIDE, STAGGER = 0.8, 0.12   # duracao da entrada e atraso entre linhas (s)
 CAPS = {"hero": 230, "main": 84, "small": 42}
-COLOR = {"hero": ORANGE, "main": ORANGE, "small": WHITE}
+COLOR = {"hero": WHITE, "main": DARK, "small": DARK}
 GAP = {"hero": 18, "main": 26, "small": 26}
 
 # (duracao, estatica?, [(estilo, texto), ...])  -- textos exatos do roteiro
