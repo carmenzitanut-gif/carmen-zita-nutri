@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gera video vertical (720x1280, 20 fps, H.264, sem audio) so com telas de texto."""
-import subprocess, sys
+import os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 720, 1280, 20
@@ -30,6 +30,11 @@ SCREENS = [
  (5, False, [(M,"Alcance"),(M,"não é"),(M,"credibilidade")]),
  (6, False, [(S,"Antes de seguir uma dica:"),(M,"quem fala?"),(M,"tem CRN?"),(M,"está vendendo algo?"),(S,"Carmen Zita · Nutricionista")]),
 ]
+
+LOGO_SCALE = 1.2   # logo extraida do design (150x66 px); ampliacao pequena para nao perder nitidez
+_logo = Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "logo_nutrir_competencias.png")).convert("RGBA")
+LOGO = _logo.resize((round(_logo.width * LOGO_SCALE), round(_logo.height * LOGO_SCALE)), Image.LANCZOS)
+LOGO_POS = ((W - LOGO.width) // 2, H - 150 - LOGO.height)
 
 def font(sz): return ImageFont.truetype(FONT, sz)
 
@@ -75,6 +80,7 @@ def frame(items, t, static):
             start = -img.width if i % 2 == 0 else W    # alterna esquerda/direita
             x = round(start + (xf - start) * p)
         im.paste(img, (x, y), img)
+    im.paste(LOGO, LOGO_POS, LOGO)   # logomarca fixa no rodape, desde o quadro 0
     return im
 
 def main(out):
